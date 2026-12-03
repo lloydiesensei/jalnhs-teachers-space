@@ -734,15 +734,38 @@
     return Number.isFinite(ms) ? ms : 0;
   }
 
-  function mergeArrayById(localArr, incomingArr, customItemMerge) {
+  function mergeDeletedIds(localDel, incDel) {
+    const out = {};
+    const cats = new Set([
+      ...Object.keys(localDel && typeof localDel === 'object' ? localDel : {}),
+      ...Object.keys(incDel && typeof incDel === 'object' ? incDel : {})
+    ]);
+    cats.forEach(cat => {
+      const a = (localDel && localDel[cat] && typeof localDel[cat] === 'object') ? localDel[cat] : {};
+      const b = (incDel && incDel[cat] && typeof incDel[cat] === 'object') ? incDel[cat] : {};
+      const mergedCat = {};
+      const keys = new Set([...Object.keys(a), ...Object.keys(b)]);
+      keys.forEach(id => {
+        const ta = parseTimestampMs(a[id]);
+        const tb = parseTimestampMs(b[id]);
+        mergedCat[id] = tb >= ta ? (b[id] || a[id]) : (a[id] || b[id]);
+      });
+      if (Object.keys(mergedCat).length) out[cat] = mergedCat;
+    });
+    return out;
+  }
+
+  function mergeArrayById(localArr, incomingArr, customItemMerge, deletedMap) {
+    const del = (deletedMap && typeof deletedMap === 'object') ? deletedMap : null;
+    const isDeleted = id => !!(del && Object.prototype.hasOwnProperty.call(del, String(id)));
     const map = new Map();
     (Array.isArray(localArr) ? localArr : []).forEach(item => {
-      if (item && item.id != null) {
+      if (item && item.id != null && !isDeleted(item.id)) {
         map.set(String(item.id), JSON.parse(JSON.stringify(item)));
       }
     });
     (Array.isArray(incomingArr) ? incomingArr : []).forEach(inc => {
-      if (!inc || inc.id == null) return;
+      if (!inc || inc.id == null || isDeleted(inc.id)) return;
       const key = String(inc.id);
       if (!map.has(key)) {
         map.set(key, JSON.parse(JSON.stringify(inc)));
@@ -758,7 +781,7 @@
     return Array.from(map.values());
   }
 
-  function mergeSectionRecord(localSec, incSec, incomingIsNewer) {
+  function mergeSectionRecord(localSec, incSec, incomingIsNewer, deletedIds) {
     const base = incomingIsNewer
       ? Object.assign({}, localSec, incSec)
       : Object.assign({}, incSec, localSec);
@@ -784,7 +807,7 @@
         mergedL.photo = curL.photo || incL.photo;
       }
       return mergedL;
-    });
+    }, deletedIds && deletedIds.learners);
 
     if (localSec.sf2Attendance || incSec.sf2Attendance) {
       const attLocal = localSec.sf2Attendance || {};
@@ -807,7 +830,7 @@
         });
         mergedExt.grades = mergedGrades;
         return mergedExt;
-      });
+      }, deletedIds && deletedIds.externalSubjects);
     }
 
     if (localSec.coreValues || incSec.coreValues) {
@@ -825,7 +848,7 @@
     return base;
   }
 
-  function mergeExamRecord(localExam, incExam, incomingIsNewer) {
+  function mergeExamRecord(localExam, incExam, incomingIsNewer, deletedIds) {
     const locT = parseTimestampMs(localExam.updatedAt || localExam.createdAt);
     const incT = parseTimestampMs(incExam.updatedAt || incExam.createdAt);
     const pickInc = (incT > locT) || (incT === locT && incomingIsNewer);
@@ -847,17 +870,17 @@
         delete merged._imageOmittedInSync;
       }
       return merged;
-    });
+    }, deletedIds && deletedIds.scans);
     if (localExam.tosCompetencies || incExam.tosCompetencies) {
-      base.tosCompetencies = mergeArrayById(localExam.tosCompetencies, incExam.tosCompetencies);
+      base.tosCompetencies = mergeArrayById(localExam.tosCompetencies, incExam.tosCompetencies, null, deletedIds && deletedIds.tosCompetencies);
     }
     if (localExam.questionBank || incExam.questionBank) {
-      base.questionBank = mergeArrayById(localExam.questionBank, incExam.questionBank);
+      base.questionBank = mergeArrayById(localExam.questionBank, incExam.questionBank, null, deletedIds && deletedIds.questionBank);
     }
     return base;
   }
 
-  function mergeClassroomRecord(localRoom, incRoom, incomingIsNewer) {
+  function mergeClassroomRecord(localRoom, incRoom, incomingIsNewer, deletedIds) {
     const base = incomingIsNewer
       ? Object.assign({}, localRoom, incRoom)
       : Object.assign({}, incRoom, localRoom);
@@ -867,7 +890,7 @@
       return (incT > curT || (incT === curT && incomingIsNewer))
         ? Object.assign({}, curLog, incLog)
         : Object.assign({}, incLog, curLog);
-    });
+    }, deletedIds && deletedIds.lessonLogs);
     if (localRoom.rubrics || incRoom.rubrics) {
       base.rubrics = incomingIsNewer
         ? Object.assign({}, localRoom.rubrics || {}, incRoom.rubrics || {})
@@ -883,26 +906,48 @@
     const incTime = parseTimestampMs(inc.lastUpdated);
     const incomingIsNewer = incTime >= localTime;
 
+    const deletedIds = mergeDeletedIds(local.deletedIds, inc.deletedIds);
+    const deletedSecMap = deletedIds.sections || {};
+
     const merged = incomingIsNewer
       ? Object.assign({}, local, inc)
       : Object.assign({}, inc, local);
+
+    merged.deletedIds = deletedIds;
 
     merged.teacherProfile = incomingIsNewer
       ? Object.assign({}, local.teacherProfile || {}, inc.teacherProfile || {})
       : Object.assign({}, inc.teacherProfile || {}, local.teacherProfile || {});
 
-    merged.sections = mergeArrayById(local.sections, inc.sections, (l, i) => mergeSectionRecord(l, i, incomingIsNewer));
-    merged.classrooms = mergeArrayById(local.classrooms, inc.classrooms, (l, i) => mergeClassroomRecord(l, i, incomingIsNewer));
-    merged.behaviorLogs = mergeArrayById(local.behaviorLogs, inc.behaviorLogs);
-    merged.exams = mergeArrayById(local.exams, inc.exams, (l, i) => mergeExamRecord(l, i, incomingIsNewer));
+    merged.sections = mergeArrayById(local.sections, inc.sections, (l, i) => mergeSectionRecord(l, i, incomingIsNewer, deletedIds), deletedIds.sections);
+    // Filter out any learners inside surviving sections that were tombstoned on one side only
+    if (deletedIds.learners) {
+      merged.sections.forEach(s => {
+        if (Array.isArray(s.learners)) {
+          s.learners = s.learners.filter(l => l && !Object.prototype.hasOwnProperty.call(deletedIds.learners, String(l.id)));
+        }
+      });
+    }
+    merged.classrooms = mergeArrayById(local.classrooms, inc.classrooms, (l, i) => mergeClassroomRecord(l, i, incomingIsNewer, deletedIds), deletedIds.classrooms)
+      .filter(c => c && !Object.prototype.hasOwnProperty.call(deletedSecMap, String(c.sectionId || '')));
+    merged.behaviorLogs = mergeArrayById(local.behaviorLogs, inc.behaviorLogs, null, deletedIds.behaviorLogs)
+      .filter(b => b && !Object.prototype.hasOwnProperty.call(deletedSecMap, String(b.sectionId || '')));
+    merged.exams = mergeArrayById(local.exams, inc.exams, (l, i) => mergeExamRecord(l, i, incomingIsNewer, deletedIds), deletedIds.exams);
+    if (deletedIds.scans) {
+      merged.exams.forEach(ex => {
+        if (Array.isArray(ex.scans)) {
+          ex.scans = ex.scans.filter(sc => sc && !Object.prototype.hasOwnProperty.call(deletedIds.scans, String(sc.id)));
+        }
+      });
+    }
     if (local.weeklySchedule || inc.weeklySchedule) {
-      merged.weeklySchedule = mergeArrayById(local.weeklySchedule, inc.weeklySchedule);
+      merged.weeklySchedule = mergeArrayById(local.weeklySchedule, inc.weeklySchedule, null, deletedIds.weeklySchedule);
     }
     if (local.interventions || inc.interventions) {
-      merged.interventions = mergeArrayById(local.interventions, inc.interventions);
+      merged.interventions = mergeArrayById(local.interventions, inc.interventions, null, deletedIds.interventions);
     }
     if (local.wheelOfFortuneLists || inc.wheelOfFortuneLists) {
-      merged.wheelOfFortuneLists = mergeArrayById(local.wheelOfFortuneLists, inc.wheelOfFortuneLists);
+      merged.wheelOfFortuneLists = mergeArrayById(local.wheelOfFortuneLists, inc.wheelOfFortuneLists, null, deletedIds.wheelOfFortuneLists);
     }
     if (local.smeaReports || inc.smeaReports) {
       merged.smeaReports = incomingIsNewer
@@ -910,7 +955,7 @@
         : Object.assign({}, inc.smeaReports || {}, local.smeaReports || {});
     }
 
-    // Merge attendance map by section_date keys
+    // Merge attendance map by section_date keys (excluding deleted sections)
     const mergedAtt = Object.assign({}, local.attendance || {});
     Object.entries(inc.attendance || {}).forEach(([k, val]) => {
       if (!mergedAtt[k]) {
@@ -923,13 +968,20 @@
         mergedAtt[k] = val;
       }
     });
+    Object.keys(deletedSecMap).forEach(secId => {
+      delete mergedAtt[secId];
+      Object.keys(mergedAtt).forEach(k => {
+        if (k.startsWith(secId + '_')) delete mergedAtt[k];
+      });
+    });
     merged.attendance = mergedAtt;
 
-    // Merge seatPlans
+    // Merge seatPlans (excluding deleted sections)
     const mergedSeats = Object.assign({}, local.seatPlans || {});
     Object.entries(inc.seatPlans || {}).forEach(([k, val]) => {
       if (!mergedSeats[k] || incomingIsNewer) mergedSeats[k] = val;
     });
+    Object.keys(deletedSecMap).forEach(secId => { delete mergedSeats[secId]; });
     merged.seatPlans = mergedSeats;
 
     // Union dismissedAutoNotes

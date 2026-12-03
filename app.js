@@ -2382,12 +2382,30 @@ const app = {
     this.render();
   },
 
+  recordDeletionTombstone(category, ids) {
+    if (!this.data || !category) return;
+    if (!this.data.deletedIds || typeof this.data.deletedIds !== 'object') {
+      this.data.deletedIds = {};
+    }
+    if (!this.data.deletedIds[category] || typeof this.data.deletedIds[category] !== 'object') {
+      this.data.deletedIds[category] = {};
+    }
+    const list = Array.isArray(ids) ? ids : [ids];
+    const nowIso = new Date().toISOString();
+    list.forEach(id => {
+      if (id != null && String(id).trim()) {
+        this.data.deletedIds[category][String(id)] = nowIso;
+      }
+    });
+  },
+
   deleteLessonLogEntry(clsId, lessonId) {
     const cls = (this.data.classrooms || []).find(c => c.id === clsId);
     if (!cls || !Array.isArray(cls.lessonLogs)) return;
     const item = cls.lessonLogs.find(l => l.id === lessonId);
     if (!confirm(`Delete lesson note "${item ? item.title : 'this lesson'}"?`)) return;
     cls.lessonLogs = cls.lessonLogs.filter(l => l.id !== lessonId);
+    this.recordDeletionTombstone('lessonLogs', lessonId);
     if (this.editingLessonId === lessonId) this.editingLessonId = null;
     this.saveData('🗑️ Deleted lesson note.');
     this.render();
@@ -3975,6 +3993,7 @@ const app = {
       return;
     }
     this.data.classrooms = (this.data.classrooms || []).filter(c => c.id !== clsId);
+    this.recordDeletionTombstone('classrooms', clsId);
     this.data.classroomSampleSeeded = true;
     if (this.activeClassroomId === clsId) {
       this.activeClassroomId = this.data.classrooms[0]?.id || null;
@@ -5571,6 +5590,7 @@ const app = {
     if (!confirm(`Remove external subject "${target.subjectName}" and its entered grades from ${sec.name}'s Master Grades?`)) return;
 
     sec.externalSubjects = sec.externalSubjects.filter(x => x.id !== extId);
+    this.recordDeletionTombstone('externalSubjects', extId);
     this.saveData(`🗑️ Removed "${target.subjectName}" from Master Grades.`);
     this.render();
   },
@@ -7616,6 +7636,7 @@ const app = {
   deleteBehaviorLog(logId) {
     if (!confirm('Delete this behavior / anecdotal note?')) return;
     this.data.behaviorLogs = (this.data.behaviorLogs || []).filter(b => b.id !== logId);
+    this.recordDeletionTombstone('behaviorLogs', logId);
     this.saveData('🗑️ Deleted behavior note.');
     this.render();
   },
@@ -10086,18 +10107,25 @@ const app = {
       return;
     }
 
-    // 1. Remove section
+    // 1. Remove section & record deletion tombstones so other synced devices remove it too!
     this.data.sections = (this.data.sections || []).filter(s => s.id !== sectionId);
+    this.recordDeletionTombstone('sections', sectionId);
 
     // 2. Cascade delete linked classrooms
     const linkedClassroomIds = (this.data.classrooms || [])
       .filter(c => c.sectionId === sectionId)
       .map(c => c.id);
     this.data.classrooms = (this.data.classrooms || []).filter(c => c.sectionId !== sectionId);
+    if (linkedClassroomIds.length) {
+      this.recordDeletionTombstone('classrooms', linkedClassroomIds);
+    }
 
     // 3. Cascade delete attendance for this section
-    if (this.data.attendance && this.data.attendance[sectionId]) {
+    if (this.data.attendance) {
       delete this.data.attendance[sectionId];
+      Object.keys(this.data.attendance).forEach(k => {
+        if (k.startsWith(sectionId + '_')) delete this.data.attendance[k];
+      });
     }
 
     // 4. Cascade delete seat plans for this section
@@ -10107,6 +10135,8 @@ const app = {
 
     // 5. Cascade delete behavior logs for this section
     if (Array.isArray(this.data.behaviorLogs)) {
+      const removedLogIds = this.data.behaviorLogs.filter(b => b.sectionId === sectionId).map(b => b.id);
+      if (removedLogIds.length) this.recordDeletionTombstone('behaviorLogs', removedLogIds);
       this.data.behaviorLogs = this.data.behaviorLogs.filter(b => b.sectionId !== sectionId);
     }
 
@@ -10281,6 +10311,7 @@ const app = {
 
     if (!confirm(`Remove "${target.lastName}, ${target.firstName}" from ${sec.name}?`)) return;
     sec.learners = sec.learners.filter(l => l.id !== learnerId);
+    this.recordDeletionTombstone('learners', learnerId);
     this.saveData(`🗑️ Removed ${target.lastName}, ${target.firstName}`);
     this.render();
   },
@@ -12599,6 +12630,7 @@ const app = {
     const exam = this.getCurrentExam();
     if (!exam || !confirm('Delete this scanned record?')) return;
     exam.scans = (exam.scans || []).filter(s => s.id !== scanId);
+    this.recordDeletionTombstone('scans', scanId);
     if (this.scannerLastResult && this.scannerLastResult.id === scanId) {
       this.scannerLastResult = null;
     }
@@ -12903,6 +12935,7 @@ const app = {
     }
 
     this.data.exams = this.data.exams.filter(e => e.id !== targetExam.id);
+    this.recordDeletionTombstone('exams', targetExam.id);
     const remainingForCls = this.getFilteredExamsForClassroom(this.scannerClassroomId);
     this.scannerExamId = remainingForCls[0]
       ? remainingForCls[0].id

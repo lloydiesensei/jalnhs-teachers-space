@@ -1998,6 +1998,7 @@
     deleteWeeklyScheduleEntry(id) {
       this.ensureToolkitData();
       this.data.weeklySchedule = this.data.weeklySchedule.filter(x => x.id !== id);
+      if (this.recordDeletionTombstone) this.recordDeletionTombstone('weeklySchedule', id);
       this.saveData('🗑️ Removed schedule slot.');
       this.render();
     },
@@ -2497,6 +2498,7 @@
     deleteInterventionRecord(id) {
       this.ensureToolkitData();
       this.data.interventions = (this.data.interventions || []).filter(x => x.id !== id);
+      if (this.recordDeletionTombstone) this.recordDeletionTombstone('interventions', id);
       this.saveData('🗑️ Deleted intervention record.');
       this.render();
     },
@@ -2787,6 +2789,7 @@
       const exam = (this.data.exams || []).find(x => x.id === examId);
       if (!exam || !Array.isArray(exam.tosCompetencies)) return;
       exam.tosCompetencies = exam.tosCompetencies.filter(c => c.id !== tosId);
+      if (this.recordDeletionTombstone) this.recordDeletionTombstone('tosCompetencies', tosId);
       this.recomputeExamTosDistribution(exam);
       this.saveData('🗑️ Removed TOS competency.');
       this.render();
@@ -2974,6 +2977,7 @@
       const exam = (this.data.exams || []).find(x => x.id === examId);
       if (!exam || !Array.isArray(exam.questionBank)) return;
       exam.questionBank = exam.questionBank.filter(q => q.id !== qId);
+      if (this.recordDeletionTombstone) this.recordDeletionTombstone('questionBank', qId);
       this.generateRandomizedExamSets(exam.id, false);
       this.saveData('🗑️ Removed question.');
       this.render();
@@ -5306,6 +5310,7 @@
       const target = (this.data.wheelOfFortuneLists || []).find(l => l.id === listId);
       if (!target) return;
       this.data.wheelOfFortuneLists = this.data.wheelOfFortuneLists.filter(l => l.id !== listId);
+      if (this.recordDeletionTombstone) this.recordDeletionTombstone('wheelOfFortuneLists', listId);
       if (this.wofActiveListId === listId) {
         const next = this.data.wheelOfFortuneLists[0];
         this.wofActiveListId = next ? next.id : '';
@@ -6126,21 +6131,25 @@
       this.updateGoogleSheetSyncBadges('syncing');
 
       try {
-        // Step 1: Pull remote snapshot so edits made on phone & desktop merge cleanly without overwriting!
+        // Step 1: Pull remote snapshot so edits & deletions made on phone & desktop stay 100% consistent!
         const pulled = await Sync.gsPull(cfg.apiUrl, cfg.code);
         let workingData = this.data;
         let didMergeRemote = false;
+        let adoptedRemoteDirectly = false;
 
-        if (pulled && pulled.hasData && pulled.data && pulled.data.sections) {
+        if (pulled && pulled.hasData && pulled.data && Array.isArray(pulled.data.sections)) {
           const remoteTime = Date.parse(pulled.updatedAt || pulled.data.lastUpdated || 0) || 0;
           const localTime = Date.parse((this.data && this.data.lastUpdated) || 0) || 0;
 
           if (!cfg.pendingSync && remoteTime > localTime + 500) {
-            // Remote device has strictly newer edits and local has no pending offline changes -> smart-merge favoring remote
-            workingData = Sync.mergeTeacherData(this.data, pulled.data);
+            // No unsynced local edits & Google Sheet is strictly newer (e.g. other device deleted a section or marked attendance)
+            // -> Fast-forward directly to the latest cloud snapshot so deletions reflect immediately!
+            workingData = pulled.data;
+            workingData.lastUpdated = pulled.updatedAt || pulled.data.lastUpdated || new Date().toISOString();
             didMergeRemote = true;
+            adoptedRemoteDirectly = true;
           } else if (cfg.pendingSync || reason === 'manual' || reason === 'online-reconnect') {
-            // Merge BOTH local offline changes & any remote changes from the teacher's other device!
+            // Both devices may have edits -> Smart 2-way merge honoring all deletion tombstones (deletedIds)!
             workingData = Sync.mergeTeacherData(this.data, pulled.data);
             didMergeRemote = true;
           }
@@ -6152,12 +6161,26 @@
           this.ensureExamAndScannerData();
           this.ensureLessonLogData();
           if (this.ensureToolkitData) this.ensureToolkitData();
+          // Clean up active pointers if a section, classroom, or exam was deleted on another device
+          if (this.activeSectionId && !(this.data.sections || []).some(s => s.id === this.activeSectionId)) {
+            this.activeSectionId = (this.data.sections && this.data.sections[0]) ? this.data.sections[0].id : null;
+          }
+          if (this.consolidatedSectionId && !(this.data.sections || []).some(s => s.id === this.consolidatedSectionId)) {
+            this.consolidatedSectionId = (this.data.sections && this.data.sections[0]) ? this.data.sections[0].id : null;
+          }
+          if (this.activeClassroomId && !(this.data.classrooms || []).some(c => c.id === this.activeClassroomId)) {
+            this.activeClassroomId = (this.data.classrooms && this.data.classrooms[0]) ? this.data.classrooms[0].id : null;
+          }
+          if (this.scannerExamId && !(this.data.exams || []).some(ex => ex.id === this.scannerExamId)) {
+            this.scannerExamId = (this.data.exams && this.data.exams[0]) ? this.data.exams[0].id : null;
+          }
           this.persistToBrowserStorage(this.data);
+          if (this.rehydrateScanImagesFromIdb) this.rehydrateScanImagesFromIdb();
           this.renderSidebarBadges();
         }
 
-        // Step 2: Push merged/latest state back to Google Sheet when pending, manual, or sheet is still empty
-        const shouldPush = cfg.pendingSync || reason === 'auto-save' || reason === 'manual' || reason === 'online-reconnect' || !pulled.hasData;
+        // Step 2: Push merged/latest state back to Google Sheet (skip redundant push when we just fast-forwarded to remote)
+        const shouldPush = !adoptedRemoteDirectly && (cfg.pendingSync || reason === 'auto-save' || reason === 'manual' || reason === 'online-reconnect' || !pulled.hasData);
         let finalUpdatedAt = pulled.updatedAt || new Date().toISOString();
         if (shouldPush) {
           const pushed = await Sync.gsPush(cfg.apiUrl, cfg.code, this.data);

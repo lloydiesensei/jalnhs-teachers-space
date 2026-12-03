@@ -1,5 +1,5 @@
 /* JalNHS Teachers' Space — Offline-Ready Service Worker */
-const CACHE_NAME = 'jalnhs-teachers-space-v25';
+const CACHE_NAME = 'jalnhs-teachers-space-v26';
 
 const APP_SHELL_ASSETS = [
   './',
