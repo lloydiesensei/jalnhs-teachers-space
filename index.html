@@ -1,0 +1,1312 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="clean-layout">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>JalNHS Teachers' Space — All-in-One DepEd Teacher Companion</title>
+  <meta name="theme-color" content="#FAFAFA" />
+  <meta name="format-detection" content="telephone=no" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="default" />
+  <meta name="apple-mobile-web-app-title" content="JalNHS Space" />
+  <link rel="manifest" href="./manifest.json" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-512.png" />
+  <link rel="stylesheet" href="./styles.css?v=20261203v3" />
+  <script>
+    window.__jalEarlyInstallPrompt = null;
+    window.__jalEarlyAppInstalled = false;
+    window.addEventListener('beforeinstallprompt', function (e) {
+      e.preventDefault();
+      window.__jalEarlyInstallPrompt = e;
+      if (window.app && typeof window.app.adoptEarlyInstallPrompt === 'function') {
+        window.app.adoptEarlyInstallPrompt(e);
+      }
+    });
+    window.addEventListener('appinstalled', function () {
+      window.__jalEarlyInstallPrompt = null;
+      window.__jalEarlyAppInstalled = true;
+    });
+  </script>
+  <script>
+    (function() {
+      try {
+        var allowed = ['clean-layout', 'unslop', 'classic', 'dark', 'professional', 'cool-green', 'ocean-gradient'];
+        var migrated = localStorage.getItem('jalnhs_clean_layout_default_v1');
+        var saved = localStorage.getItem('classcraft_app_theme');
+        if (!migrated) {
+          saved = 'clean-layout';
+          localStorage.setItem('classcraft_app_theme', 'clean-layout');
+          localStorage.setItem('jalnhs_clean_layout_default_v1', '1');
+        }
+        var theme = allowed.indexOf(saved) !== -1 ? saved : 'clean-layout';
+        document.documentElement.setAttribute('data-theme', theme);
+        document.documentElement.classList.remove('theme-yardbook');
+      } catch(e) {}
+    })();
+  </script>
+</head>
+<body>
+  <!-- TOP NAVIGATION BAR -->
+  <header class="topbar">
+    <div style="display:flex;align-items:center;gap:12px;">
+      <button
+        type="button"
+        class="sidebar-toggle-btn no-print"
+        id="sidebarToggleBtn"
+        onclick="app.toggleSidebar()"
+        title="Hide or show the side menu panel"
+      >
+        <span class="sidebar-toggle-icon" id="sidebarToggleIcon">◀</span>
+        <span class="sidebar-toggle-label" id="sidebarToggleText">Hide Menu</span>
+      </button>
+      <div class="brand" onclick="app.navigate('dashboard')">
+        <div class="brand-logo">🎓</div>
+        <div>
+          <div class="brand-title">JalNHS Teachers' Space</div>
+          <div class="brand-subtitle">DepEd K-12 All-in-One Teacher Companion</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <!-- KEY STAGE 1-4 WORKSPACE SWITCHER (DESKTOP TOPBAR; ALSO IN MOBILE DRAWER) -->
+      <div style="display:flex;align-items:center;gap:6px;background:#F3EEFF;border:2px solid #C4B5FD;border-radius:12px;padding:4px 10px;" class="topbar-workspace-box topbar-desktop-only" title="Switch workspace between Elementary (Key Stages 1-2), JHS (Key Stage 3), and SHS (Key Stage 4)">
+        <span style="font-size:11px;font-weight:800;color:#5B21B6;" class="topbar-ws-label">🏛️ Workspace:</span>
+        <select
+          id="topbarKeyStageSelect"
+          style="border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:800;color:#4C1D95;outline:none;cursor:pointer;"
+          onchange="app.setKeyStageWorkspace(this.value)"
+        >
+          <option value="all">🌈 All Key Stages (K–12)</option>
+          <option value="ks1">🌱 Key Stage 1 (Kinder – G3)</option>
+          <option value="ks2">🌿 Key Stage 2 (Grades 4 – 6)</option>
+          <option value="ks3">🌳 Key Stage 3 (JHS G7 – 10)</option>
+          <option value="ks4">🎓 Key Stage 4 (SHS G11 – 12)</option>
+        </select>
+      </div>
+
+      <!-- 1-CLICK THEME SWITCHER IN TOPBAR (DESKTOP TOPBAR; ALSO IN MOBILE DRAWER) -->
+      <div style="display:flex;align-items:center;gap:6px;background:#F8FAFC;border:2px solid #CBD5E1;border-radius:12px;padding:4px 10px;" class="topbar-workspace-box topbar-desktop-only" title="Switch App UI Theme (Clean Lay-out Theme, Unslop Editorial Craft, Dark Mode, Professional, Cool Green, Ocean Gradient, Classic)">
+        <span style="font-size:11px;font-weight:800;color:var(--text-main);" class="topbar-ws-label">🎨 Theme:</span>
+        <select
+          id="topbarThemeSelect"
+          aria-label="Select App Theme"
+          style="border:none;background:transparent;font-family:inherit;font-size:12px;font-weight:800;color:var(--text-main);outline:none;cursor:pointer;"
+          onchange="app.setThemeAndSaveQuick(this.value)"
+        >
+          <option value="clean-layout">⏹️ Clean Lay-out Theme</option>
+          <option value="unslop">✒️ Unslop (Editorial Craft)</option>
+          <option value="dark">🌙 Dark Mode</option>
+          <option value="professional">🏛️ Professional</option>
+          <option value="cool-green">🌿 Cool Green</option>
+          <option value="ocean-gradient">🌊 Ocean Gradient</option>
+          <option value="classic">☀️ Default Classic</option>
+        </select>
+      </div>
+
+      <span class="save-pill topbar-desktop-only" id="saveStatusPill">✅ Auto-Saved</span>
+      <button class="btn btn-sm sync-phone-btn jal-onetap-sync-btn" id="topbarSyncPhoneBtn" onclick="app.oneTapSyncNow ? app.oneTapSyncNow() : app.openPhoneSyncModal()" title="1-Tap Sync: Instantly sync attendance, grades &amp; scans between Phone and Desktop">
+        🔄 Sync
+      </button>
+      <button class="btn btn-sm install-app-btn topbar-desktop-only" id="topbarInstallBtn" onclick="app.handleInstallButtonClick()" title="Install JalNHS Teachers' Space as an app on your laptop or phone">
+        📲 Install App
+      </button>
+      <button class="btn btn-outline btn-sm topbar-desktop-only" onclick="app.exportBackupFile()" title="Download a backup file of all your sections and grades">
+        💾 Backup Data
+      </button>
+      <label class="btn btn-outline btn-sm topbar-desktop-only" style="cursor:pointer;" title="Restore from a previously downloaded backup file">
+        📂 Restore Data
+        <input type="file" id="restoreFileInput" accept=".json" style="display:none;" onchange="app.importBackupFile(event)" />
+      </label>
+    </div>
+  </header>
+
+  <!-- MOBILE SLIDE-OVER DRAWER BACKDROP -->
+  <div class="mobile-drawer-backdrop no-print" id="mobileDrawerBackdrop" onclick="app.closeMobileDrawer()"></div>
+
+  <!-- MAIN WORKSPACE -->
+  <div class="app-layout" id="appLayout">
+    <!-- SIDEBAR NAVIGATION (DOCKED ON DESKTOP, FULL SLIDE-OVER DRAWER ON MOBILE) -->
+    <aside class="sidebar" id="appSidebar" aria-label="Main Navigation">
+      <div class="mobile-drawer-header">
+        <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+          <span class="brand-logo" style="width:32px;height:32px;font-size:15px;">🎓</span>
+          <div style="min-width:0;">
+            <div style="font-weight:800;font-size:14.5px;color:var(--text-main);line-height:1.15;">JalNHS Space</div>
+            <div style="font-size:11px;color:var(--text-muted);">All Tools &amp; Navigation</div>
+          </div>
+        </div>
+        <button type="button" class="mobile-drawer-close-btn" onclick="app.closeMobileDrawer()" aria-label="Close Menu">✕</button>
+      </div>
+      <div style="display:flex;align-items:center;justify-content:space-between;padding:4px 8px 2px;" class="desktop-sidebar-head-row">
+        <div class="sidebar-section-label" style="padding:0;">Main Menu</div>
+        <button
+          type="button"
+          class="sidebar-inline-hide-btn"
+          onclick="app.toggleSidebar()"
+          title="Hide Side Menu Panel"
+        >
+          ◀ Hide
+        </button>
+      </div>
+      <button class="nav-btn active" id="nav-dashboard" onclick="app.navigate('dashboard')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🏠</span>
+          <span>Dashboard</span>
+        </span>
+      </button>
+
+      <button class="nav-btn" id="nav-sections" onclick="app.navigate('sections')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🏫</span>
+          <span>Sections & SF1</span>
+        </span>
+        <span class="nav-badge" id="badge-sections-count">2</span>
+      </button>
+
+      <button class="nav-btn" id="nav-classrooms" onclick="app.navigate('classrooms')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">📊</span>
+          <span>Classrooms & Records</span>
+        </span>
+        <span class="nav-badge" id="badge-classrooms-count">2</span>
+      </button>
+
+      <button class="nav-btn" id="nav-summary" onclick="app.navigate('summary')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🏆</span>
+          <span>Summary & Exports</span>
+        </span>
+        <span class="nav-badge" id="badge-honors-count">★</span>
+      </button>
+
+      <button class="nav-btn" id="nav-consolidated-grades" onclick="app.navigate('consolidated-grades')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">📑</span>
+          <span>Master Grades (All)</span>
+        </span>
+        <span class="nav-badge" id="badge-master-grades" style="background:#10B981;color:#fff;">Master</span>
+      </button>
+
+      <button class="nav-btn" id="nav-attendance" onclick="app.navigate('attendance')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">📅</span>
+          <span>Attendance & SF2</span>
+        </span>
+        <span class="nav-badge" id="badge-attendance-rate">SF2</span>
+      </button>
+
+      <button class="nav-btn" id="nav-deped-reports" onclick="app.navigate('deped-reports')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">📜</span>
+          <span>SF9, Certs &amp; SMEA</span>
+        </span>
+        <span class="nav-badge" style="background:#D97706;color:#fff;">Forms</span>
+      </button>
+
+      <div class="sidebar-section-label" style="margin-top:8px;">Classroom Toolkit</div>
+
+      <button class="nav-btn" id="nav-aquarium" onclick="app.navigate('aquarium')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🐠</span>
+          <span>Class Aquarium</span>
+        </span>
+        <span class="nav-badge" id="badge-aquarium" style="background:#06B6D4;color:#fff;">Reef</span>
+      </button>
+
+      <button class="nav-btn" id="nav-seatplan" onclick="app.navigate('seatplan')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🎲</span>
+          <span>Seat Plan & Picker</span>
+        </span>
+        <span class="nav-badge">Fun</span>
+      </button>
+
+      <button class="nav-btn" id="nav-wheel-of-fortune" onclick="app.navigate('wheel-of-fortune')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🎡</span>
+          <span>Wheel of Fortune</span>
+        </span>
+        <span class="nav-badge" style="background:#8B5CF6;color:#fff;">Spin</span>
+      </button>
+
+      <button class="nav-btn" id="nav-behavior" onclick="app.navigate('behavior')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">🌟</span>
+          <span>Behavior Notes</span>
+        </span>
+        <span class="nav-badge" id="badge-behavior-count">Log</span>
+      </button>
+
+      <button class="nav-btn" id="nav-scanner" onclick="app.navigate('scanner')">
+        <span class="nav-btn-left">
+          <span class="nav-icon">📷</span>
+          <span>Yes-Assess</span>
+        </span>
+        <span class="nav-badge" id="badge-scanner" style="background:#EC4899;color:#fff;">OMR</span>
+      </button>
+
+      <div class="nav-section-label">Devices &amp; App</div>
+      <div class="sidebar-device-card">
+        <button class="nav-btn" id="nav-sheet-sync" onclick="app.openSheetSyncModal()">
+          <span class="nav-btn-left">
+            <span class="nav-icon">☁️</span>
+            <span id="sidebarSheetSyncLabel">Sheet Cloud Sync</span>
+          </span>
+          <span class="nav-badge" id="badge-sheet-sync" style="background:#0D9488;color:#fff;">Code</span>
+        </button>
+        <button class="nav-btn" id="nav-phone-sync" onclick="app.openPhoneSyncModal()">
+          <span class="nav-btn-left">
+            <span class="nav-icon">📱</span>
+            <span>Phone Sync</span>
+          </span>
+          <span class="nav-badge" id="badge-phone-sync" style="background:#0EA5E9;color:#fff;">QR / 1-Tap</span>
+        </button>
+        <button class="nav-btn" id="sidebarPhoneInstallBtn" onclick="app.handleOneTapPhoneInstall()">
+          <span class="nav-btn-left">
+            <span class="nav-icon">📲</span>
+            <span id="sidebarPhoneInstallLabel">Install on Phone</span>
+          </span>
+          <span class="nav-badge" id="badge-phone-install" style="background:#059669;color:#fff;">1-Tap</span>
+        </button>
+        <button class="nav-btn" id="sidebarInstallBtn" onclick="app.handleInstallButtonClick()">
+          <span class="nav-btn-left">
+            <span class="nav-icon">💻</span>
+            <span id="sidebarInstallLabel">Install App</span>
+          </span>
+          <span class="nav-badge" id="badge-install-app" style="background:#10B981;color:#fff;">App</span>
+        </button>
+      </div>
+
+      <!-- MOBILE-ONLY QUICK SETTINGS & BACKUP INSIDE DRAWER -->
+      <div class="mobile-drawer-settings">
+        <div class="nav-section-label" style="margin-top:8px;">Settings &amp; Backup</div>
+        <div class="mobile-drawer-field">
+          <label for="mobileKeyStageSelect">🏛️ Workspace</label>
+          <select id="mobileKeyStageSelect" class="form-select" onchange="app.setKeyStageWorkspace(this.value);app.closeMobileDrawer();">
+            <option value="all">🌈 All Key Stages (K–12)</option>
+            <option value="ks1">🌱 Key Stage 1 (Kinder – G3)</option>
+            <option value="ks2">🌿 Key Stage 2 (Grades 4 – 6)</option>
+            <option value="ks3">🌳 Key Stage 3 (JHS G7 – 10)</option>
+            <option value="ks4">🎓 Key Stage 4 (SHS G11 – 12)</option>
+          </select>
+        </div>
+        <div class="mobile-drawer-field">
+          <label for="mobileThemeSelect">🎨 App Theme</label>
+          <select id="mobileThemeSelect" class="form-select" onchange="app.setThemeAndSaveQuick(this.value);app.closeMobileDrawer();">
+            <option value="clean-layout">⏹️ Clean Lay-out Theme</option>
+            <option value="unslop">✒️ Unslop (Editorial Craft)</option>
+            <option value="dark">🌙 Dark Mode</option>
+            <option value="professional">🏛️ Professional</option>
+            <option value="cool-green">🌿 Cool Green</option>
+            <option value="ocean-gradient">🌊 Ocean Gradient</option>
+            <option value="classic">☀️ Default Classic</option>
+          </select>
+        </div>
+        <div class="mobile-drawer-btn-row">
+          <button type="button" class="btn btn-outline btn-sm" onclick="app.exportBackupFile();app.closeMobileDrawer();">💾 Backup</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="document.getElementById('restoreFileInput').click();app.closeMobileDrawer();">📂 Restore</button>
+          <button type="button" class="btn btn-outline btn-sm" onclick="app.openTeacherProfileModal();app.closeMobileDrawer();">👩‍🏫 Profile</button>
+        </div>
+      </div>
+    </aside>
+
+    <!-- DYNAMIC VIEW CONTAINER -->
+    <main id="mainContent"></main>
+  </div>
+
+  <!-- ========================================================
+       MODAL 1: EDIT TEACHER & OFFICIAL DEPED SCHOOL PROFILE
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalTeacherProfile">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>👩‍🏫 Edit Teacher, School Info &amp; App Theme</h3>
+        <button class="icon-btn" type="button" onclick="app.cancelTeacherProfileModal()">✖</button>
+      </div>
+      <form onsubmit="app.saveTeacherProfile(event)">
+        <div class="modal-body" style="max-height:76vh;overflow-y:auto;">
+          <!-- THEME SELECTOR AT VERY TOP OF TEACHER PROFILE MODAL SO IT IS IMMEDIATELY VISIBLE -->
+          <div class="form-group" style="margin-bottom:18px;padding-bottom:16px;border-bottom:1.5px solid var(--border-soft);">
+            <label class="form-label" style="display:flex;align-items:center;justify-content:space-between;gap:8px;">
+              <span>🎨 App Theme &amp; Appearance</span>
+              <span style="font-size:11px;font-weight:700;color:var(--text-muted);">Click any card to preview live</span>
+            </label>
+            <input type="hidden" id="profAppTheme" value="classic" />
+            <div class="theme-selection-grid" id="profThemeSelectionGrid">
+              <div class="theme-select-card" data-theme-key="clean-layout" onclick="app.previewAppTheme('clean-layout')">
+                <div class="theme-card-preview theme-preview-clean-layout">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#171717;height:4px;border-radius:2px;"></div>
+                      <div class="theme-mini-pill" style="background:#0F766E;width:54%;height:4px;border-radius:2px;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">Clean Lay-out Theme</div>
+                  <div class="theme-card-desc">New distraction-free layout with zero redundant subheadings or helper banners</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+
+              <div class="theme-select-card" data-theme-key="unslop" onclick="app.previewAppTheme('unslop')">
+                <div class="theme-card-preview theme-preview-unslop">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#1F1B16;height:4px;border-radius:2px;"></div>
+                      <div class="theme-mini-pill" style="background:#9A3412;width:58%;height:4px;border-radius:2px;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">✒️ Unslop (Editorial Craft)</div>
+                  <div class="theme-card-desc">Warm paper &amp; ink, Newsreader + Instrument Sans, zero AI gradients or glows</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+
+              <div class="theme-select-card" data-theme-key="dark" onclick="app.previewAppTheme('dark')">
+                <div class="theme-card-preview theme-preview-dark">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#818CF8;"></div>
+                      <div class="theme-mini-pill" style="background:#38BDF8;width:62%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">🌙 Dark Mode</div>
+                  <div class="theme-card-desc">Restful slate surfaces &amp; crisp high-contrast text</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+
+              <div class="theme-select-card" data-theme-key="professional" onclick="app.previewAppTheme('professional')">
+                <div class="theme-card-preview theme-preview-professional">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#1E293B;"></div>
+                      <div class="theme-mini-pill" style="background:#0F766E;width:65%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">🏛️ Professional Theme</div>
+                  <div class="theme-card-desc">Minimal slate colors, clean IBM Plex &amp; Inter typography</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+
+              <div class="theme-select-card" data-theme-key="cool-green" onclick="app.previewAppTheme('cool-green')">
+                <div class="theme-card-preview theme-preview-cool-green">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#059669;"></div>
+                      <div class="theme-mini-pill" style="background:#0D9488;width:68%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">🌿 Cool Green</div>
+                  <div class="theme-card-desc">Refreshing sage &amp; emerald with calm Outfit &amp; DM Sans fonts</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+
+              <div class="theme-select-card" data-theme-key="ocean-gradient" onclick="app.previewAppTheme('ocean-gradient')">
+                <div class="theme-card-preview theme-preview-ocean-gradient">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#0284C7;"></div>
+                      <div class="theme-mini-pill" style="background:#06B6D4;width:72%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">🌊 Ocean Gradient</div>
+                  <div class="theme-card-desc">Deep coastal gradients with sleek Space Grotesk &amp; Manrope</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+
+              <div class="theme-select-card" data-theme-key="classic" onclick="app.previewAppTheme('classic')">
+                <div class="theme-card-preview theme-preview-classic">
+                  <div class="theme-preview-topbar"></div>
+                  <div class="theme-preview-body">
+                    <div class="theme-preview-sidebar"></div>
+                    <div class="theme-preview-content">
+                      <div class="theme-mini-pill" style="background:#6C3CE9;"></div>
+                      <div class="theme-mini-pill" style="background:#00C4CC;width:64%;"></div>
+                    </div>
+                  </div>
+                </div>
+                <div class="theme-card-info">
+                  <div class="theme-card-title">☀️ Default Classic</div>
+                  <div class="theme-card-desc">Original vibrant violet &amp; teal light look</div>
+                </div>
+                <div class="theme-card-check">✓</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Teacher / Adviser Full Name *</label>
+              <input type="text" id="profName" class="form-input" required placeholder="e.g., Maria Clara D. Santos" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">School Head / Principal Name (For SF2) *</label>
+              <input type="text" id="profSchoolHead" class="form-input" placeholder="e.g., Dr. Roberto M. Santos, Principal IV" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">School Name (SF1 & SF2 Header) *</label>
+              <input type="text" id="profSchool" class="form-input" required placeholder="e.g., Mabini National High School" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">School ID (6-Digit DepEd ID) *</label>
+              <input type="text" id="profSchoolId" class="form-input" required placeholder="e.g., 305412" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">District</label>
+              <input type="text" id="profDistrict" class="form-input" placeholder="e.g., District I" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Division</label>
+              <input type="text" id="profDivision" class="form-input" placeholder="e.g., Schools Division of Quezon City" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Region</label>
+              <input type="text" id="profRegion" class="form-input" placeholder="e.g., NCR / Region IV-A" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Default School Year *</label>
+              <input type="text" id="profSy" class="form-input" required placeholder="e.g., 2026-2027" />
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Teacher Photo or Emoji Avatar</label>
+            <div style="display:flex;align-items:center;gap:14px;background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:14px;padding:12px 14px;margin-bottom:10px;">
+              <div id="teacherAvatarPreview" style="width:58px;height:58px;border-radius:16px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;flex-shrink:0;border:2px solid #C4B5FD;">
+                👩‍🏫
+              </div>
+              <div style="flex:1;">
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <label class="btn btn-teal btn-sm" style="cursor:pointer;">
+                    📸 Upload Teacher Photo
+                    <input type="file" accept="image/*" style="display:none;" onchange="app.handlePhotoUpload(event, 'teacher')" />
+                  </label>
+                  <button type="button" class="btn btn-outline btn-sm" onclick="app.selectTeacherAvatar('👩‍🏫')">
+                    😀 Use Emoji Instead
+                  </button>
+                </div>
+                <div style="font-size:11px;color:#64748B;margin-top:4px;font-weight:600;">
+                  Auto-cropped & compressed so it saves fast offline! Or click an emoji below:
+                </div>
+              </div>
+            </div>
+            <div class="avatar-picker-grid" id="teacherAvatarGrid"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.cancelTeacherProfileModal()">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Teacher & School Profile</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 2: CREATE / EDIT SECTION (WITH KEY STAGES 1-4 & SF1-SHS)
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalSection">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modalSectionTitle">🏫 Create New Section</h3>
+        <button class="icon-btn" onclick="app.closeModal('modalSection')">✖</button>
+      </div>
+      <form onsubmit="app.saveSection(event)">
+        <input type="hidden" id="secId" />
+        <div class="modal-body">
+          <!-- 1-CLICK OFFICIAL DEPED SF1 (.XLS / .XLSX) IMPORTER BANNER -->
+          <div style="background:linear-gradient(135deg, #ECFDF5 0%, #EFF6FF 100%);border:2px dashed #10B981;border-radius:16px;padding:14px 18px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <div style="font-weight:900;font-size:14px;color:#065F46;display:flex;align-items:center;gap:6px;">
+                  📥 Have an Official DepEd SF1 File (JHS / Basic Ed SF1 or SF1-SHS)?
+                </div>
+                <div style="font-size:12px;color:#047857;font-weight:600;margin-top:2px;">
+                  Upload your official <strong>.xls</strong> or <strong>.xlsx</strong> SF1 file (Key Stages 1–4, including JHS Official SF1) to auto-fill Section details &amp; import learners!
+                </div>
+              </div>
+              <div>
+                <input type="file" id="sf1SectionImportInput" accept=".xls,.xlsx" style="display:none;" onchange="app.handleSf1FileForSectionModal(event)" />
+                <label for="sf1SectionImportInput" class="btn btn-emerald btn-sm" style="cursor:pointer;margin:0;box-shadow:0 4px 10px rgba(16,185,129,0.25);">
+                  📂 Upload SF1 (.xls / .xlsx)
+                </label>
+              </div>
+            </div>
+            <div id="sf1ImportPreviewBanner" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #A7F3D0;"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Key Stage Workspace (Elementary / JHS / SHS) *</label>
+              <select id="secKeyStage" class="form-select" onchange="app.handleSectionModalKeyStageChange(this.value)">
+                <option value="ks1">🌱 Key Stage 1 (Kinder – Grade 3)</option>
+                <option value="ks2">🌿 Key Stage 2 (Grades 4 – 6)</option>
+                <option value="ks3" selected>🌳 Key Stage 3 (JHS Grades 7 – 10)</option>
+                <option value="ks4">🎓 Key Stage 4 (SHS Grades 11 – 12)</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Grade Level *</label>
+              <select id="secGrade" class="form-select" onchange="app.handleSectionModalGradeChange(this.value)">
+                <option value="Kinder">Kinder</option>
+                <option value="Grade 1">Grade 1</option>
+                <option value="Grade 2">Grade 2</option>
+                <option value="Grade 3">Grade 3</option>
+                <option value="Grade 4">Grade 4</option>
+                <option value="Grade 5">Grade 5</option>
+                <option value="Grade 6">Grade 6</option>
+                <option value="Grade 7" selected>Grade 7</option>
+                <option value="Grade 8">Grade 8</option>
+                <option value="Grade 9">Grade 9</option>
+                <option value="Grade 10">Grade 10</option>
+                <option value="Grade 11">Grade 11</option>
+                <option value="Grade 12">Grade 12</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Section Name *</label>
+              <input type="text" id="secName" class="form-input" required placeholder="e.g., Grade 7 - Rizal or Grade 11 - STEM Einstein" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">School Year *</label>
+              <input type="text" id="secSy" class="form-input" required placeholder="e.g., 2026-2027" />
+            </div>
+
+            <!-- CONDITIONAL KEY STAGE 4 (SHS) OFFICIAL SF1-SHS FIELDS -->
+            <div id="secShsFieldsBox" class="form-group full" style="display:none;background:#EFF6FF;border:2px solid #BFDBFE;border-radius:14px;padding:14px 16px;">
+              <div style="font-weight:800;font-size:13px;color:#1E40AF;margin-bottom:10px;">
+                🎓 Senior High School (Key Stage 4) Official SF1-SHS Header Fields
+              </div>
+              <div class="form-grid" style="margin-bottom:0;">
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label class="form-label">Semester (SF1-SHS Cell I9)</label>
+                  <select id="secSemester" class="form-select">
+                    <option value="First Semester">First Semester</option>
+                    <option value="Second Semester">Second Semester</option>
+                  </select>
+                </div>
+                <div class="form-group" style="margin-bottom:8px;">
+                  <label class="form-label">Track and Strand (SF1-SHS Cell AQ11)</label>
+                  <input type="text" id="secTrackStrand" class="form-input" placeholder="e.g., Academic Track - STEM / ABM / HUMSS / TVL" />
+                </div>
+                <div class="form-group full" style="margin-bottom:0;">
+                  <label class="form-label">Course (For TVL Track Only — SF1-SHS Cell T16)</label>
+                  <input type="text" id="secTvlCourse" class="form-input" placeholder="e.g., Computer Systems Servicing (CSS) NC II / Cookery NC II (Leave blank if Academic)" />
+                </div>
+              </div>
+            </div>
+
+            <!-- CONDITIONAL KEY STAGES 1-3 (ELEMENTARY / JHS) SF1 FIELDS -->
+            <div id="secBasicEdFieldsBox" class="form-group full" style="background:#F0FDF4;border:2px solid #BBF7D0;border-radius:14px;padding:12px 16px;">
+              <div style="font-weight:800;font-size:13px;color:#166534;margin-bottom:6px;">
+                🏫 Elementary / JHS (Key Stages 1–3) Program / Curriculum
+              </div>
+              <input type="text" id="secBasicProgram" class="form-input" placeholder="e.g., MATATAG / K to 12 Basic Education / STE / SPED" value="MATATAG / K to 12 Basic Education" />
+            </div>
+
+            <div class="form-group">
+              <label class="form-label">Room / Building</label>
+              <input type="text" id="secRoom" class="form-input" placeholder="e.g., Room 204" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Schedule / Note</label>
+              <input type="text" id="secNote" class="form-input" placeholder="e.g., Morning Shift" />
+            </div>
+            <div class="form-group full">
+              <label class="form-label">Pick a Playful Card Color Theme 🎨</label>
+              <div class="theme-picker-grid" id="sectionThemePicker"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer" style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <button type="button" class="btn btn-coral" id="btnDeleteSectionModal" style="display:none;" onclick="app.deleteSectionFromModal()">
+              🗑️ Delete Section
+            </button>
+          </div>
+          <div style="display:flex;gap:10px;">
+            <button type="button" class="btn btn-outline" onclick="app.closeModal('modalSection')">Cancel</button>
+            <button type="submit" class="btn btn-primary">✨ Save Section</button>
+          </div>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 3: ADD / EDIT LEARNER (WITH OFFICIAL SF1 DETAILS)
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalLearner">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modalLearnerTitle">🧒 Add Learner</h3>
+        <button class="icon-btn" onclick="app.closeModal('modalLearner')">✖</button>
+      </div>
+      <form onsubmit="app.saveLearner(event)">
+        <input type="hidden" id="lrnEditId" />
+        <div class="modal-body">
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Gender Grouping (DepEd Roster) *</label>
+              <select id="lrnGender" class="form-select" required>
+                <option value="Male">👦 Male</option>
+                <option value="Female">👧 Female</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label" style="display:flex;justify-content:space-between;align-items:center;">
+                <span>LRN (12 Digits)</span>
+                <button type="button" onclick="app.generateSampleLrn()" style="border:none;background:none;color:#6C3CE9;font-size:11px;font-weight:800;cursor:pointer;">⚡ Auto-Fill</button>
+              </label>
+              <input type="text" id="lrnCode" class="form-input" maxlength="15" placeholder="e.g., 136458120001" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Last Name (Apelyido) *</label>
+              <input type="text" id="lrnLast" class="form-input" required placeholder="e.g., Dela Cruz" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">First Name (Pangalan) *</label>
+              <input type="text" id="lrnFirst" class="form-input" required placeholder="e.g., Juan Miguel" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Middle Name (For SF1) / Initial</label>
+              <input type="text" id="lrnMiddleName" class="form-input" placeholder="e.g., Reyes (or R)" oninput="app.syncMiddleInitialFromMiddleName(this.value)" />
+              <input type="hidden" id="lrnMi" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Name Extension (Jr., III)</label>
+              <input type="text" id="lrnExt" class="form-input" placeholder="e.g., Jr. (Leave blank if none)" />
+            </div>
+
+            <!-- COLLAPSIBLE OFFICIAL SF1 LEARNER FIELDS -->
+            <div class="form-group full">
+              <details id="lrnSf1DetailsBox" style="background:#F8FAFC;border:2px solid #CBD5E1;border-radius:14px;padding:12px 16px;">
+                <summary style="cursor:pointer;font-weight:800;font-size:13px;color:#1E1B4B;user-select:none;">
+                  📋 Official DepEd SF1 Columns (Birth Date, Address, Parents, Guardian & Contact) — Click to Expand
+                </summary>
+                <div class="form-grid" style="margin-top:12px;">
+                  <div class="form-group">
+                    <label class="form-label">Birth Date (mm/dd/yyyy)</label>
+                    <input type="text" id="lrnBirthDate" class="form-input" placeholder="e.g., 04/12/2013" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Age (as of Oct 31)</label>
+                    <input type="number" id="lrnAge" class="form-input" min="3" max="99" placeholder="e.g., 13" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Religious Affiliation</label>
+                    <input type="text" id="lrnReligion" class="form-input" placeholder="e.g., Roman Catholic" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Learning Modality</label>
+                    <input type="text" id="lrnModality" class="form-input" placeholder="e.g., Face to Face / Blended" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Address: House # / Street / Sitio / Purok</label>
+                    <input type="text" id="lrnStreet" class="form-input" placeholder="e.g., 12 Mabini St., Purok 1" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Address: Barangay</label>
+                    <input type="text" id="lrnBrgy" class="form-input" placeholder="e.g., San Isidro" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Address: Municipality / City</label>
+                    <input type="text" id="lrnCity" class="form-input" placeholder="e.g., Quezon City" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Address: Province</label>
+                    <input type="text" id="lrnProvince" class="form-input" placeholder="e.g., Metro Manila" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Father's Name (Last, First, Middle)</label>
+                    <input type="text" id="lrnFather" class="form-input" placeholder="e.g., Dela Cruz, Roberto Santos" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Mother's Maiden Name (Last, First, Middle)</label>
+                    <input type="text" id="lrnMother" class="form-input" placeholder="e.g., Reyes, Juana Gomez" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Guardian Name (If not living with parent)</label>
+                    <input type="text" id="lrnGuardian" class="form-input" placeholder="Optional" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Guardian Relationship</label>
+                    <input type="text" id="lrnGuardianRel" class="form-input" placeholder="e.g., Parent / Aunt / Grandparent" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">Contact Number of Parent/Guardian</label>
+                    <input type="text" id="lrnContact" class="form-input" placeholder="e.g., 0917-123-4567" />
+                  </div>
+                  <div class="form-group">
+                    <label class="form-label">SF1 Remarks / Indicator Code</label>
+                    <input type="text" id="lrnRemarks" class="form-input" placeholder="e.g., CCT, B/A, T/I, T/O" />
+                  </div>
+                </div>
+              </details>
+            </div>
+
+            <div class="form-group full">
+              <label class="form-label">Learner ID Photo or Fun Avatar 🦁</label>
+              <div style="display:flex;align-items:center;gap:14px;background:#F8FAFC;border:2px dashed #CBD5E1;border-radius:14px;padding:12px 14px;margin-bottom:10px;">
+                <div id="learnerAvatarPreview" style="width:58px;height:58px;border-radius:16px;background:#EDE9FE;display:flex;align-items:center;justify-content:center;font-size:30px;overflow:hidden;flex-shrink:0;border:2px solid #C4B5FD;">
+                  🦁
+                </div>
+                <div style="flex:1;">
+                  <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                    <label class="btn btn-teal btn-sm" style="cursor:pointer;">
+                      📸 Upload Learner Photo
+                      <input type="file" accept="image/*" style="display:none;" onchange="app.handlePhotoUpload(event, 'learner')" />
+                    </label>
+                    <button type="button" class="btn btn-outline btn-sm" onclick="app.selectLearnerAvatar('🦁')">
+                      🦁 Use Emoji Instead
+                    </button>
+                  </div>
+                  <div style="font-size:11px;color:#64748B;margin-top:4px;font-weight:600;">
+                    Upload any picture from your computer/phone, or pick a fun avatar below:
+                  </div>
+                </div>
+              </div>
+              <div class="avatar-picker-grid" id="learnerAvatarGrid"></div>
+            </div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('modalLearner')">Cancel</button>
+          <button type="submit" class="btn btn-emerald">✅ Save Learner</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 4: BULK PASTE LEARNERS FROM EXCEL / WORD
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalBulkPaste">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3>📋 Bulk Paste Learners from Excel or Word</h3>
+        <button class="icon-btn" onclick="app.closeModal('modalBulkPaste')">✖</button>
+      </div>
+      <div class="modal-body">
+        <div style="background:#F3EEFF;border:2px solid #D6C4FF;border-radius:14px;padding:14px 16px;margin-bottom:16px;font-size:13px;line-height:1.5;">
+          <strong>💡 Zero-Thinking Tip:</strong> Copy a column or table of student names straight from Excel, Word, or Facebook chat and paste it below!
+          <div style="margin-top:6px;color:#4C1D95;font-family:monospace;font-size:12px;">
+            Supported formats (one learner per line):<br/>
+            • <strong>Last Name, First Name M.</strong> (e.g., <code>Santos, Maria Clara D.</code>)<br/>
+            • <strong>LRN, Last Name, First Name, Gender</strong> (e.g., <code>136458120099, Reyes, Paolo, Male</code>)<br/>
+            • Or copy-paste columns directly from an Excel spreadsheet!
+          </div>
+        </div>
+
+        <div class="form-grid">
+          <div class="form-group">
+            <label class="form-label">Default Gender (if not specified in line)</label>
+            <select id="bulkDefaultGender" class="form-select" onchange="app.previewBulkPaste()">
+              <option value="Male">👦 Male</option>
+              <option value="Female">👧 Female</option>
+            </select>
+          </div>
+          <div class="form-group" style="display:flex;align-items:flex-end;">
+            <button type="button" class="btn btn-outline btn-sm" onclick="app.fillSampleBulkText()">✨ Try Sample Paste List</button>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Paste Student List Here (One Learner Per Line)</label>
+          <textarea id="bulkPasteTextarea" class="form-textarea" rows="6" placeholder="Dela Cruz, Mateo R.&#10;136458120088, Gomez, Sofia Mae, Female&#10;Ramos, Gabriel" oninput="app.previewBulkPaste()"></textarea>
+        </div>
+
+        <div id="bulkPreviewBox" style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:12px;padding:12px 16px;max-height:190px;overflow-y:auto;font-size:13px;">
+          <span style="color:#64748B;font-weight:600;">Paste names above to preview how they will be added...</span>
+        </div>
+      </div>
+      <div class="modal-footer">
+        <button type="button" class="btn btn-outline" onclick="app.closeModal('modalBulkPaste')">Cancel</button>
+        <button type="button" class="btn btn-teal" onclick="app.commitBulkPaste()">🚀 Import Learners Now</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 5: CREATE / EDIT CLASSROOM & GRADING WEIGHTS (BITE 2)
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalClassroom">
+    <div class="modal-card modal-lg">
+      <div class="modal-header">
+        <h3 id="modalClassroomTitle">📚 Create Classroom / Subject</h3>
+        <button class="icon-btn" onclick="app.closeModal('modalClassroom')">✖</button>
+      </div>
+      <form onsubmit="app.saveClassroom(event)">
+        <input type="hidden" id="clsId" />
+        <div class="modal-body">
+          <!-- 1-CLICK OFFICIAL TRIMESTER E-CLASS RECORD (.XLSX / .XLS) IMPORTER BANNER -->
+          <div style="background:linear-gradient(135deg, #EFF6FF 0%, #ECFDF5 100%);border:2px dashed #00A3B4;border-radius:16px;padding:14px 18px;margin-bottom:18px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:12px;">
+              <div>
+                <div style="font-weight:900;font-size:14px;color:#0F172A;display:flex;align-items:center;gap:6px;">
+                  📥 Have an Official E-Class Record (JHS / Key Stage 3 or SHS Trimester) File?
+                </div>
+                <div style="font-size:12px;color:#0E7490;font-weight:600;margin-top:2px;">
+                  Upload your <strong>.xlsx</strong> or <strong>.xls</strong> E-Class Record to import Subject, Section, Learners &amp; Term 1–3 Scores in 1 click!
+                </div>
+              </div>
+              <div>
+                <input type="file" id="ecrClassroomImportInput" accept=".xlsx,.xls" style="display:none;" onchange="app.handleEcrFileForClassroomModal(event)" />
+                <label for="ecrClassroomImportInput" class="btn btn-teal btn-sm" style="cursor:pointer;margin:0;box-shadow:0 4px 10px rgba(0,163,180,0.25);">
+                  📂 Upload E-Class Record (.xlsx)
+                </label>
+              </div>
+            </div>
+            <div id="ecrImportPreviewBanner" style="display:none;margin-top:12px;padding-top:12px;border-top:1px solid #A5F3FC;"></div>
+          </div>
+
+          <div class="form-grid">
+            <div class="form-group">
+              <label class="form-label">Subject / Classroom Name *</label>
+              <input type="text" id="clsSubject" class="form-input" required placeholder="e.g., GENERAL MATHEMATICS, English 7, Science 9" />
+            </div>
+            <div class="form-group">
+              <label class="form-label">Linked Section (Master Roster) *</label>
+              <select id="clsSectionId" class="form-select" required></select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">⏱️ Term Offering / Scope *</label>
+              <select id="clsTermScope" class="form-select">
+                <option value="all">🌈 All Terms (Full Year / Cumulative)</option>
+                <option value="1">1️⃣ Term 1 Only (1st Trimester / Quarter)</option>
+                <option value="2">2️⃣ Term 2 Only (2nd Trimester / Quarter)</option>
+                <option value="3">3️⃣ Term 3 Only (3rd Trimester / Quarter)</option>
+              </select>
+              <div style="font-size:11px;color:#64748B;margin-top:4px;">
+                💡 In Master Grades, this subject will only appear under its designated term!
+              </div>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Official E-Class Record Subject Type (Trimester Template)</label>
+              <select id="clsEcrSubjectType" class="form-select" onchange="app.handleEcrSubjectTypeChange(this.value)">
+                <option value="Core Subject (All Tracks)">Core Subject (All Tracks) — 20% WW / 50% PT / 30% ST+TE</option>
+                <option value="Academic Elective (All Other Electives)">Academic Elective (All Other Electives) — 20% WW / 50% PT / 30% ST+TE</option>
+                <option value="Academic Elective (Field Experience / Exposure, and Sports and Arts)">Academic Elective (Field Exp / Sports &amp; Arts) — 15% WW / 70% PT / 15% ST+TE</option>
+                <option value="TechPro Elective (All Other Electives)">TechPro Elective (All Other Electives) — 15% WW / 65% PT / 20% ST+TE</option>
+                <option value="TechPro Elective (Work Immersion)">TechPro Elective (Work Immersion) — 20% WW / 80% PT / 0% ST+TE</option>
+              </select>
+            </div>
+            <div class="form-group">
+              <label class="form-label">Schedule / Class Time (Optional)</label>
+              <input type="text" id="clsSchedule" class="form-input" placeholder="e.g., Mon–Fri • 8:00 AM – 9:00 AM" />
+            </div>
+          </div>
+
+          <!-- GRADING WEIGHTS CONFIGURATION -->
+          <div style="background:#F8FAFC;border:2px solid #E2E8F0;border-radius:16px;padding:16px;margin:8px 0 16px;">
+            <div style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:8px;margin-bottom:12px;">
+              <div>
+                <div style="font-weight:800;font-size:14px;color:#1E1B4B;">⚖️ Component Percentage Weights (Must Total 100%)</div>
+                <div style="font-size:12px;color:#64748B;">Click a preset for SHS Trimester or Key Stage 3 (JHS), or type custom weights:</div>
+              </div>
+              <div style="display:flex;gap:6px;flex-wrap:wrap;">
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.applyWeightPreset(20,50,15,15,'Core Subject (All Tracks)')">SHS Core/Acad (20/50/30)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.applyWeightPreset(15,65,10,10,'TechPro Elective (All Other Electives)')">SHS TechPro (15/65/20)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.applyWeightPreset(15,70,10,5,'Academic Elective (Field Experience / Exposure, and Sports and Arts)')">Sports/Arts (15/70/15)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.applyWeightPreset(30,50,10,10)">KS3 JHS (30/50/20)</button>
+                <button type="button" class="btn btn-outline btn-sm" onclick="app.applyWeightPreset(40,40,10,10)">Math/Sci (40/40/20)</button>
+              </div>
+            </div>
+
+            <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:10px;">
+              <div>
+                <label class="form-label" style="color:#6C3CE9;font-size:12px;">📝 Written Works %</label>
+                <input type="number" id="clsWww" class="form-input" min="0" max="100" required value="20" oninput="app.updateWeightSumPreview()" />
+              </div>
+              <div>
+                <label class="form-label" style="color:#00A3B4;font-size:12px;">🎨 Perf. Tasks %</label>
+                <input type="number" id="clsWpt" class="form-input" min="0" max="100" required value="50" oninput="app.updateWeightSumPreview()" />
+              </div>
+              <div>
+                <label class="form-label" style="color:#D97706;font-size:12px;">🧪 Summative (SA1/SA2) %</label>
+                <input type="number" id="clsWst" class="form-input" min="0" max="100" required value="15" oninput="app.updateWeightSumPreview()" />
+              </div>
+              <div>
+                <label class="form-label" style="color:#E11D48;font-size:12px;">🏆 Term Exam (TE) %</label>
+                <input type="number" id="clsWte" class="form-input" min="0" max="100" required value="15" oninput="app.updateWeightSumPreview()" />
+              </div>
+            </div>
+
+            <div style="display:flex;align-items:center;justify-content:space-between;margin-top:14px;padding-top:12px;border-top:1.5px dashed #CBD5E1;flex-wrap:wrap;gap:10px;">
+              <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap;">
+                <label style="display:flex;align-items:center;gap:8px;cursor:pointer;font-weight:800;font-size:13px;color:#1E1B4B;">
+                  <input type="checkbox" id="clsTransmute" checked style="width:18px;height:18px;accent-color:#6C3CE9;" />
+                  <span>✨ Enable Transmutation:</span>
+                </label>
+                <select id="clsTransmutationMode" class="form-select" style="width:auto;padding:6px 10px;font-size:12px;font-weight:800;">
+                  <option value="sshs_trimester">Official Trimester ECR Table (70 = 75 • Letter A–E)</option>
+                  <option value="do8_2015">Classic DepEd DO 8, s. 2015 Table (60 = 75)</option>
+                </select>
+              </div>
+              <span id="weightSumBadge" class="gender-pill total" style="font-size:13px;">Total Weight: 100% ✅</span>
+            </div>
+          </div>
+
+          <div class="form-group full">
+            <label class="form-label">Pick Classroom Card Color Theme 🎨</label>
+            <div class="theme-picker-grid" id="classroomThemePicker"></div>
+          </div>
+        </div>
+        <div class="modal-footer">
+          <button type="button" class="btn btn-outline" onclick="app.closeModal('modalClassroom')">Cancel</button>
+          <button type="submit" class="btn btn-primary">💾 Save Classroom</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL 6: CONFIRM DELETE SECTION (SAFE, BEAUTIFUL & UNBLOCKABLE)
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalConfirmDeleteSection">
+    <div class="modal-card" style="max-width:500px;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #FEE2E2 0%, #FEF2F2 100%);border-bottom:1.5px solid #FCA5A5;">
+        <h3 style="color:#991B1B;display:flex;align-items:center;gap:8px;">
+          ⚠️ Delete Section Confirmation
+        </h3>
+        <button class="icon-btn" onclick="app.closeModal('modalConfirmDeleteSection')">✕</button>
+      </div>
+      <div class="modal-body" style="padding:20px 24px;">
+        <p style="font-size:15px;color:#1E293B;font-weight:700;margin-bottom:10px;">
+          Are you sure you want to permanently delete this section?
+        </p>
+        <div style="background:#FFF1F2;border:2px solid #FECDD3;border-radius:14px;padding:14px 18px;margin-bottom:16px;">
+          <div id="delSecTargetName" style="font-size:20px;font-weight:900;color:#9F1239;">Section Name</div>
+          <div id="delSecTargetInfo" style="font-size:12px;color:#BE123C;font-weight:700;margin-top:3px;">Grade Level • S.Y.</div>
+        </div>
+
+        <div style="font-size:13px;color:#475569;line-height:1.6;margin-bottom:16px;">
+          <div style="font-weight:800;color:#1E1B4B;margin-bottom:6px;">This action will permanently delete:</div>
+          <ul style="margin:0 0 0 18px;padding:0;">
+            <li style="margin-bottom:4px;">👥 <strong id="delSecLearnerCount">0 learners</strong> in this section roster</li>
+            <li style="margin-bottom:4px;">📊 <strong id="delSecClassroomCount">0 linked subjects</strong> &amp; class records</li>
+            <li style="margin-bottom:4px;">📅 All Daily Attendance records (SF2) for this section</li>
+            <li>🪑 Seat Plan layout and behavior logs</li>
+          </ul>
+        </div>
+
+        <div style="background:#FEF3C7;border:1.5px solid #FDE68A;border-radius:10px;padding:10px 14px;font-size:12px;color:#92400E;font-weight:700;">
+          ⚠️ This action cannot be undone.
+        </div>
+      </div>
+      <div class="modal-footer" style="display:flex;justify-content:flex-end;gap:10px;">
+        <button type="button" class="btn btn-outline" onclick="app.closeModal('modalConfirmDeleteSection')">Cancel</button>
+        <button type="button" class="btn btn-coral" id="btnConfirmExecuteDeleteSec">
+          🗑️ Yes, Delete Section
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: LEARNER REEF PASSPORT & REMEDIATION BOOSTER
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalLearnerFishPassport">
+    <div class="modal-card modal-lg" style="max-width:680px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #0284C7 0%, #0369A1 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>🐠</span>
+          <span id="fishPassportTitle">Learner Sea Passport</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalLearnerFishPassport')">✕</button>
+      </div>
+      <div class="modal-body" id="fishPassportContent" style="padding:22px 24px;">
+        <!-- Populated dynamically by app.openLearnerFishPassport(learnerId) -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: CREATE NEW EXAM / SUMMATIVE TEST
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalExamCreate">
+    <div class="modal-card modal-md" style="max-width:540px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #EC4899 0%, #BE185D 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>📝</span>
+          <span>Create New Assessment / Exam</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalExamCreate')">✕</button>
+      </div>
+      <div class="modal-body" style="padding:22px 24px;">
+        <!-- STEP 1: CLASSROOM SELECT FIRST (INVOLVES SUBJECT AND SECTION) -->
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:900;color:var(--text-main);margin-bottom:6px;display:flex;align-items:center;gap:6px;">
+            <span>📚</span>
+            <span>TARGET CLASSROOM (SUBJECT &amp; SECTION):</span>
+          </label>
+          <select id="newExamClassroomSelect" class="form-control" style="width:100%;border-radius:12px;padding:11px 14px;border:2px solid #EC4899;font-weight:800;font-size:13px;background:var(--bg-surface);color:var(--text-main);" onchange="app.handleNewExamClassroomChange(this.value)">
+            <!-- Populated dynamically with Classroom Subject + Section -->
+          </select>
+          <div id="newExamClassroomHint" style="font-size:11.5px;color:var(--text-sub);margin-top:4px;font-weight:700;">
+            Automatically links learners from this section and records grades into this classroom.
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:800;color:var(--text-sub);margin-bottom:6px;display:block;">EXAM / ASSESSMENT TITLE</label>
+          <input type="text" id="newExamTitle" class="form-control" placeholder="e.g. 1st Quarter Summative Test in Science" style="width:100%;border-radius:12px;padding:10px 14px;border:1.5px solid #E2E8F0;" />
+        </div>
+
+        <div style="display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-bottom:16px;">
+          <div class="form-group">
+            <label style="font-size:12px;font-weight:800;color:var(--text-sub);margin-bottom:6px;display:block;">BUBBLE TEMPLATE (ITEMS)</label>
+            <select id="newExamTemplateSelect" class="form-control" style="width:100%;border-radius:12px;padding:10px 14px;border:1.5px solid #E2E8F0;">
+              <option value="20_ITEMS">20 Items (Quick Quiz / Summative)</option>
+              <option value="30_ITEMS" selected>30 Items (Unit Summative Test - Standard DepEd)</option>
+              <option value="50_ITEMS">50 Items (Quarterly Exam standard)</option>
+              <option value="100_ITEMS">100 Items (Mock NAT / Comprehensive)</option>
+            </select>
+          </div>
+          <div class="form-group">
+            <label style="font-size:12px;font-weight:800;color:var(--text-sub);margin-bottom:6px;display:block;">GRADING TERM</label>
+            <select id="newExamTermSelect" class="form-control" style="width:100%;border-radius:12px;padding:10px 14px;border:1.5px solid #E2E8F0;">
+              <option value="term1">Term 1 / Quarter 1</option>
+              <option value="term2">Term 2 / Quarter 2</option>
+              <option value="term3">Term 3 / Quarter 3</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="form-group" style="margin-bottom:16px;">
+          <label style="font-size:12px;font-weight:800;color:var(--text-sub);margin-bottom:6px;display:block;">ASSESSMENT COMPONENT IN CLASS RECORD</label>
+          <select id="newExamComponentSelect" class="form-control" style="width:100%;border-radius:12px;padding:10px 14px;border:1.5px solid #E2E8F0;">
+            <option value="st">Summative Test (ST)</option>
+            <option value="ww">Written Works (WW)</option>
+            <option value="te">Term Exam / Periodic Exam (TE)</option>
+            <option value="pt">Performance Task (PT)</option>
+          </select>
+        </div>
+      </div>
+      <div class="modal-footer" style="padding:14px 24px;background:#F9FAFB;display:flex;justify-content:flex-end;gap:10px;">
+        <button class="btn btn-outline" onclick="app.closeModal('modalExamCreate')">Cancel</button>
+        <button class="btn btn-primary" style="background:#EC4899;border-color:#DB2777;" onclick="app.submitNewExam()">✨ Create Exam &amp; Set Answer Key</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: SCAN REVIEW & MANUAL EDIT MODAL
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalScanReview">
+    <div class="modal-card modal-lg" style="max-width:850px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #10B981 0%, #059669 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>🔍</span>
+          <span id="scanReviewTitle">Review &amp; Verify Scanned Sheet</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalScanReview')">✕</button>
+      </div>
+      <div class="modal-body" id="scanReviewBody" style="padding:20px 24px;">
+        <!-- Populated dynamically -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: SYNC SCORES TO CLASS RECORD
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalSyncScores">
+    <div class="modal-card modal-lg" style="max-width:680px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #10B981 0%, #059669 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>💾</span>
+          <span>Sync Scores to DepEd Class Record</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalSyncScores')">✕</button>
+      </div>
+      <div class="modal-body" id="syncScoresModalBody" style="padding:22px 24px;">
+        <!-- Populated dynamically by app.openSyncScoresModal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: LAPTOP <-> PHONE SYNC (1-TAP CONNECT & QR CODE)
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalPhoneSync">
+    <div class="modal-card modal-lg" style="max-width:760px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #2563EB 0%, #4F46E5 55%, #0EA5E9 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>📱</span>
+          <span>Laptop ↔ Phone Sync (1-Tap &amp; QR Connect)</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closePhoneSyncModal()">✕</button>
+      </div>
+      <div class="modal-body" id="phoneSyncModalBody" style="padding:22px 24px;">
+        <!-- Populated dynamically by app.renderPhoneSyncModal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: INSTALL JALNHS TEACHERS' SPACE AS AN APP (PWA)
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalInstallApp">
+    <div class="modal-card modal-lg" style="max-width:650px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #059669 0%, #10B981 60%, #14B8A6 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>📲</span>
+          <span>Install JalNHS Teachers' Space App</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalInstallApp')">✕</button>
+      </div>
+      <div class="modal-body" id="installAppModalBody" style="padding:22px 24px;max-height:78vh;overflow-y:auto;">
+        <!-- Populated dynamically by app.renderInstallAppModal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: EXTERNAL SUBJECT / MASTER GRADES ECR IMPORT
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalExternalGrades">
+    <div class="modal-card modal-lg" style="max-width:740px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #0F766E 0%, #0EA5E9 100%);color:#fff;border-bottom:none;">
+        <h3 id="externalGradesModalTitle" style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>📚</span>
+          <span>Add External Subject Grades</span>
+        </h3>
+        <button class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalExternalGrades')">✕</button>
+      </div>
+      <div class="modal-body" id="externalGradesModalBody" style="padding:22px 24px;max-height:78vh;overflow-y:auto;">
+        <!-- Populated dynamically by app.js -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: COPY YES-ASSESS ASSESSMENT TO OTHER SECTIONS
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalCopyExam">
+    <div class="modal-card modal-lg" style="max-width:640px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #4F46E5 0%, #7C3AED 55%, #EC4899 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>📋</span>
+          <span>Copy Assessment to Other Sections</span>
+        </h3>
+        <button type="button" class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalCopyExam')">✕</button>
+      </div>
+      <div class="modal-body" id="copyExamModalBody" style="padding:20px 22px;max-height:78vh;overflow-y:auto;">
+        <!-- Populated dynamically by app.openCopyExamToSectionsModal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================
+       MODAL: GOOGLE SHEET DATABASE SYNC & TEACHER ACCESS CODES
+       ======================================================== -->
+  <div class="modal-backdrop" id="modalSheetSync">
+    <div class="modal-card modal-lg" style="max-width:680px;border-radius:24px;overflow:hidden;">
+      <div class="modal-header" style="background:linear-gradient(135deg, #0F766E 0%, #0D9488 55%, #0284C7 100%);color:#fff;border-bottom:none;">
+        <h3 style="color:#fff;display:flex;align-items:center;gap:10px;">
+          <span>☁️</span>
+          <span>Google Sheet Cloud Sync &amp; Teacher Code</span>
+        </h3>
+        <button type="button" class="icon-btn" style="color:#fff;background:rgba(255,255,255,0.2);" onclick="app.closeModal('modalSheetSync')">✕</button>
+      </div>
+      <div class="modal-body" id="sheetSyncModalBody" style="padding:20px 22px;max-height:78vh;overflow-y:auto;">
+        <!-- Populated dynamically by app.renderSheetSyncModal() -->
+      </div>
+    </div>
+  </div>
+
+  <!-- FLOATING 1-TAP PHONE INSTALL BANNER (SHOWN AUTOMATICALLY ON PHONES / INSTALLABLE BROWSERS) -->
+  <div class="mobile-install-banner no-print" id="mobileOneTapInstallBar" style="display:none;" role="region" aria-label="Install App on Phone">
+    <div class="mobile-install-banner-left">
+      <img src="./icons/icon-192.png" alt="JalNHS Space" class="mobile-install-banner-icon" />
+      <div class="mobile-install-banner-copy">
+        <div class="mobile-install-banner-title">Install JalNHS Teachers' Space</div>
+        <div class="mobile-install-banner-sub" id="mobileInstallBannerSub">Add to your phone for 1-tap offline access</div>
+      </div>
+    </div>
+    <div class="mobile-install-banner-actions">
+      <button type="button" class="btn btn-emerald btn-sm mobile-install-cta" id="mobileOneTapInstallBtn" onclick="app.handleOneTapPhoneInstall()">
+        📲 1-Tap Install
+      </button>
+      <button type="button" class="mobile-install-dismiss" onclick="app.dismissMobileInstallBar()" aria-label="Dismiss install banner">✕</button>
+    </div>
+  </div>
+
+  <!-- MOBILE BOTTOM NAVIGATION BAR (THUMB-FRIENDLY QUICK ACCESS + FULL MENU) -->
+  <nav class="mobile-bottom-nav no-print" id="mobileBottomNav" aria-label="Mobile Quick Navigation">
+    <button type="button" class="mbnav-btn active" id="mbnav-dashboard" onclick="app.navigate('dashboard')">
+      <span class="mbnav-ico">🏠</span>
+      <span class="mbnav-lbl">Home</span>
+    </button>
+    <button type="button" class="mbnav-btn" id="mbnav-sections" onclick="app.navigate('sections')">
+      <span class="mbnav-ico">🏫</span>
+      <span class="mbnav-lbl">Sections</span>
+    </button>
+    <button type="button" class="mbnav-btn" id="mbnav-classrooms" onclick="app.navigate('classrooms')">
+      <span class="mbnav-ico">📊</span>
+      <span class="mbnav-lbl">Classes</span>
+    </button>
+    <button type="button" class="mbnav-btn" id="mbnav-attendance" onclick="app.navigate('attendance')">
+      <span class="mbnav-ico">📅</span>
+      <span class="mbnav-lbl">Attend</span>
+    </button>
+    <button type="button" class="mbnav-btn" id="mbnav-menu" onclick="app.toggleMobileDrawer()">
+      <span class="mbnav-ico">☰</span>
+      <span class="mbnav-lbl">All Menu</span>
+    </button>
+  </nav>
+
+  <!-- TOAST CONTAINER -->
+  <div class="toast-container" id="toastContainer"></div>
+
+  <script src="./xlsx.full.min.js"></script>
+  <script src="./jszip.min.js"></script>
+  <script src="./qr.js"></script>
+  <script src="./syncEngine.js?v=20261203v3"></script>
+  <script src="./sampleData.js"></script>
+  <script src="./depedExport.js?v=20261203v3"></script>
+  <script src="./omrScanner.js?v=20261203v3"></script>
+  <script src="./app.js?v=20261203v3"></script>
+  <script src="./teacherToolkit.js?v=20261203v3"></script>
+  <script>
+    if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js?v=20261203v3').then(function (reg) {
+          if (reg && reg.update) reg.update();
+        }).catch(function () {});
+      });
+    }
+  </script>
+</body>
+</html>
