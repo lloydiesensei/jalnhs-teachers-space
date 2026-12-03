@@ -734,8 +734,11 @@
     return Number.isFinite(ms) ? ms : 0;
   }
 
+  const TOMBSTONE_MAX_AGE_MS = 180 * 24 * 60 * 60 * 1000; // Prune tombstones older than 180 days
+
   function mergeDeletedIds(localDel, incDel) {
     const out = {};
+    const cutoff = Date.now() - TOMBSTONE_MAX_AGE_MS;
     const cats = new Set([
       ...Object.keys(localDel && typeof localDel === 'object' ? localDel : {}),
       ...Object.keys(incDel && typeof incDel === 'object' ? incDel : {})
@@ -748,6 +751,8 @@
       keys.forEach(id => {
         const ta = parseTimestampMs(a[id]);
         const tb = parseTimestampMs(b[id]);
+        const newestMs = Math.max(ta, tb);
+        if (newestMs > 0 && newestMs < cutoff) return;
         mergedCat[id] = tb >= ta ? (b[id] || a[id]) : (a[id] || b[id]);
       });
       if (Object.keys(mergedCat).length) out[cat] = mergedCat;
@@ -1126,7 +1131,7 @@
     });
   }
 
-  async function postToGoogleSheet(apiUrl, payload, timeoutMs = 18000) {
+  async function postToGoogleSheetOnce(apiUrl, payload, timeoutMs = 18000) {
     // 1. Native Google Apps Script bridge (zero CORS, zero manual URL setup inside Google Sites / Apps Script!)
     if (isGoogleAppsScriptRuntime()) {
       const raw = await callNativeAppsScript('handleApiRequest', JSON.stringify(payload), timeoutMs);
@@ -1156,12 +1161,19 @@
         signal: ctrl ? ctrl.signal : undefined
       });
       if (timer) clearTimeout(timer);
+      if (res.status === 429 || res.status === 503 || res.status === 502) {
+        const busyErr = new Error('Server is briefly busy, retrying...');
+        busyErr.errorCode = 'SERVER_BUSY';
+        throw busyErr;
+      }
       const text = await res.text();
       let parsed = null;
       try {
         parsed = JSON.parse(text);
       } catch (_) {
-        throw new Error('Google Sheet returned non-JSON response. Make sure Apps Script is deployed with "Who has access: Anyone".');
+        const parseErr = new Error('Google Sheet returned non-JSON response. Make sure Apps Script is deployed with "Who has access: Anyone".');
+        if (res.status >= 500) parseErr.errorCode = 'SERVER_BUSY';
+        throw parseErr;
       }
       if (!parsed || !parsed.ok) {
         const e = new Error((parsed && parsed.error) || 'Google Sheet sync failed.');
@@ -1172,10 +1184,37 @@
     } catch (err) {
       if (timer) clearTimeout(timer);
       if (err && err.name === 'AbortError') {
-        throw new Error('Google Sheet connection timed out. Changes are saved offline and will auto-sync when connection improves.');
+        const toErr = new Error('Google Sheet connection timed out. Changes are saved offline and will auto-sync when connection improves.');
+        toErr.errorCode = 'TIMEOUT';
+        throw toErr;
       }
       throw err;
     }
+  }
+
+  async function postToGoogleSheet(apiUrl, payload, timeoutMs = 18000) {
+    const maxAttempts = (payload && payload.action === 'ping') ? 1 : 3;
+    let lastErr = null;
+    for (let attempt = 1; attempt <= maxAttempts; attempt++) {
+      try {
+        return await postToGoogleSheetOnce(apiUrl, payload, timeoutMs);
+      } catch (err) {
+        lastErr = err;
+        const code = err && err.errorCode;
+        // Never retry invalid credentials / revoked sessions — fail immediately
+        if (code === 'SESSION_INVALID' || code === 'INVALID_LOGIN' || code === 'INVALID_ADMIN' || code === 'ACCOUNT_DISABLED' || code === 'ADMIN_INVALID') {
+          throw err;
+        }
+        const retryable = code === 'SERVER_BUSY' || code === 'TIMEOUT' || (err && /busy|failed to fetch|network/i.test(String(err.message || '')));
+        if (!retryable || attempt >= maxAttempts || (typeof navigator !== 'undefined' && navigator.onLine === false)) {
+          throw err;
+        }
+        // Exponential backoff + random jitter so 30+ simultaneous teachers smoothly stagger!
+        const delayMs = attempt * 650 + Math.floor(Math.random() * 750);
+        await new Promise(r => setTimeout(r, delayMs));
+      }
+    }
+    throw lastErr;
   }
 
   async function gsGetOfflineAppHtml(teacherCode = '') {
