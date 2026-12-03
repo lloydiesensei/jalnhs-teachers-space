@@ -13664,7 +13664,7 @@ const app = {
     const iosSpotlightHtml = (prof.isIos && !this.isAppInstalled) ? `
       <div class="ios-install-spotlight">
         <div class="ios-install-spotlight-head">
-          <img src="./icons/icon-192.png" alt="JalNHS Space" style="width:44px;height:44px;border-radius:11px;border:1px solid rgba(15,23,42,0.1);" />
+          <img src="./icon-192.png" alt="JalNHS Space" style="width:44px;height:44px;border-radius:11px;border:1px solid rgba(15,23,42,0.1);" />
           <div>
             <div style="font-weight:900;font-size:15px;color:#0F172A;">🍎 Add to Your ${prof.isIpad ? 'iPad' : 'iPhone'} Home Screen</div>
             <div style="font-size:12.5px;color:#475569;">Installs as a full-screen iOS app with offline support — no App Store needed.</div>

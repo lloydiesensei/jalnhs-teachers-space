@@ -1,5 +1,5 @@
 /* JalNHS Teachers' Space — Offline-Ready Service Worker */
-const CACHE_NAME = 'jalnhs-teachers-space-v24';
+const CACHE_NAME = 'jalnhs-teachers-space-v25';
 
 const APP_SHELL_ASSETS = [
   './',
@@ -15,6 +15,8 @@ const APP_SHELL_ASSETS = [
   './jszip.min.js',
   './xlsx.full.min.js',
   './manifest.json',
+  './icon-192.png',
+  './icon-512.png',
   './icons/icon-192.png',
   './icons/icon-512.png',
   './templates/ECR_JHS_Official_Template.xlsx',

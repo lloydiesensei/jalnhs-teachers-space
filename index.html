@@ -11,9 +11,9 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default" />
   <meta name="apple-mobile-web-app-title" content="JalNHS Space" />
   <link rel="manifest" href="./manifest.json" />
-  <link rel="icon" type="image/png" sizes="192x192" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="180x180" href="./icons/icon-192.png" />
-  <link rel="apple-touch-icon" sizes="512x512" href="./icons/icon-512.png" />
+  <link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="./icon-192.png" />
+  <link rel="apple-touch-icon" sizes="512x512" href="./icon-512.png" />
   <link rel="stylesheet" href="./styles.css?v=20261203v3" />
   <script>
     window.__jalEarlyInstallPrompt = null;
@@ -1249,7 +1249,7 @@
   <!-- FLOATING 1-TAP PHONE INSTALL BANNER (SHOWN AUTOMATICALLY ON PHONES / INSTALLABLE BROWSERS) -->
   <div class="mobile-install-banner no-print" id="mobileOneTapInstallBar" style="display:none;" role="region" aria-label="Install App on Phone">
     <div class="mobile-install-banner-left">
-      <img src="./icons/icon-192.png" alt="JalNHS Space" class="mobile-install-banner-icon" />
+      <img src="./icon-192.png" alt="JalNHS Space" class="mobile-install-banner-icon" />
       <div class="mobile-install-banner-copy">
         <div class="mobile-install-banner-title">Install JalNHS Teachers' Space</div>
         <div class="mobile-install-banner-sub" id="mobileInstallBannerSub">Add to your phone for 1-tap offline access</div>
@@ -1293,16 +1293,16 @@
   <script src="./xlsx.full.min.js"></script>
   <script src="./jszip.min.js"></script>
   <script src="./qr.js"></script>
-  <script src="./syncEngine.js?v=20261203v3"></script>
+  <script src="./syncEngine.js?v=20261203v4"></script>
   <script src="./sampleData.js"></script>
-  <script src="./depedExport.js?v=20261203v3"></script>
-  <script src="./omrScanner.js?v=20261203v3"></script>
-  <script src="./app.js?v=20261203v3"></script>
-  <script src="./teacherToolkit.js?v=20261203v3"></script>
+  <script src="./depedExport.js?v=20261203v4"></script>
+  <script src="./omrScanner.js?v=20261203v4"></script>
+  <script src="./app.js?v=20261203v4"></script>
+  <script src="./teacherToolkit.js?v=20261203v4"></script>
   <script>
     if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost' || location.hostname === '127.0.0.1')) {
       window.addEventListener('load', function () {
-        navigator.serviceWorker.register('./sw.js?v=20261203v3').then(function (reg) {
+        navigator.serviceWorker.register('./sw.js?v=20261203v4').then(function (reg) {
           if (reg && reg.update) reg.update();
         }).catch(function () {});
       });

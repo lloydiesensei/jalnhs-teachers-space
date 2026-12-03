@@ -6623,32 +6623,103 @@
         return;
       }
       try {
+        // 1. Inside Google Apps Script runtime -> build on server via Code.gs
         if (Sync && Sync.isGoogleAppsScriptRuntime && Sync.isGoogleAppsScriptRuntime() && Sync.gsGetOfflineAppHtml) {
           this.toast('⏳ Preparing your personal Offline App file (with Google Sheet Auto-Sync built in)...');
           const html = await Sync.gsGetOfflineAppHtml(cfg.code || '');
           if (!html || html.length < 5000) {
             throw new Error('Could not build offline app bundle.');
           }
-          const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement('a');
-          a.href = url;
-          a.download = cfg.code
-            ? `JalNHS-Teachers-Space-${cfg.code}.html`
-            : 'JalNHS-Teachers-Space-Offline.html';
-          document.body.appendChild(a);
-          a.click();
-          setTimeout(() => {
-            document.body.removeChild(a);
-            URL.revokeObjectURL(url);
-          }, 1000);
+          this._triggerHtmlFileDownload(
+            html,
+            cfg.code ? `JalNHS-Teachers-Space-${cfg.code}.html` : 'JalNHS-Teachers-Space-Offline.html'
+          );
           this.toast('✅ Offline App downloaded! Open it anytime on Desktop or Phone — offline edits auto-sync to Google Sheet!');
           return;
         }
-        this.toast('ℹ️ Open this app from your Google Site / Apps Script URL to download the pre-configured Offline App file.');
+
+        // 2. On GitHub Pages / HTTPS / Localhost -> assemble clean 1-file Offline HTML right in the browser!
+        if (typeof location !== 'undefined' && /^https?:$/i.test(location.protocol)) {
+          this.toast('⏳ Packaging your standalone Offline App file (this takes 2 seconds)...');
+          const fetchText = async path => {
+            const res = await fetch(path, { cache: 'no-cache' });
+            if (!res.ok) throw new Error(`Missing ${path}`);
+            return await res.text();
+          };
+          const [rawIndex, rawCss, jsXlsx, jsZip, jsQr, jsSync, jsSample, jsExport, jsOmr, jsApp, jsToolkit] = await Promise.all([
+            fetchText('./index.html'),
+            fetchText('./styles.css'),
+            fetchText('./xlsx.full.min.js').catch(() => ''),
+            fetchText('./jszip.min.js').catch(() => ''),
+            fetchText('./qr.js'),
+            fetchText('./syncEngine.js'),
+            fetchText('./sampleData.js'),
+            fetchText('./depedExport.js'),
+            fetchText('./omrScanner.js'),
+            fetchText('./app.js'),
+            fetchText('./teacherToolkit.js')
+          ]);
+
+          const bodyStart = rawIndex.indexOf('<body>');
+          const scriptsStart = rawIndex.indexOf('<script src="./xlsx.full.min.js">');
+          if (bodyStart === -1 || scriptsStart === -1) {
+            throw new Error('Could not parse app shell for offline export.');
+          }
+          const bodyInner = rawIndex.slice(bodyStart + 6, scriptsStart);
+          const safeJs = s => String(s || '').replace(/<\/script/gi, '<\\/script');
+          const safeCss = String(rawCss || '').replace(/<\/style/gi, '<\\/style');
+          const execUrl = (cfg && cfg.execUrl) || (Sync && Sync.getDefaultGoogleSheetApiUrl ? Sync.getDefaultGoogleSheetApiUrl() : '');
+
+          const standaloneHtml = [
+            '<!DOCTYPE html>',
+            '<html lang="en" data-theme="clean-layout">',
+            '<head>',
+            '  <meta charset="UTF-8" />',
+            '  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />',
+            "  <title>JalNHS Teachers' Space — Offline App</title>",
+            '  <script>',
+            '    window.__JAL_GAS_RUNTIME__ = false;',
+            '    window.__JAL_OFFLINE_STANDALONE__ = true;',
+            `    window.__JAL_GAS_EXEC_URL__ = ${JSON.stringify(execUrl || '')};`,
+            '  <\/script>',
+            `  <style>\n${safeCss}\n  </style>`,
+            '</head>',
+            '<body>',
+            bodyInner,
+            jsXlsx ? `<script>\n${safeJs(jsXlsx)}\n<\/script>` : '',
+            jsZip ? `<script>\n${safeJs(jsZip)}\n<\/script>` : '',
+            `<script>\n${safeJs(jsQr)}\n${safeJs(jsSync)}\n${safeJs(jsSample)}\n${safeJs(jsExport)}\n${safeJs(jsOmr)}\n<\/script>`,
+            `<script>\n${safeJs(jsApp)}\n<\/script>`,
+            `<script>\n${safeJs(jsToolkit)}\n<\/script>`,
+            '</body>',
+            '</html>'
+          ].join('\n');
+
+          this._triggerHtmlFileDownload(
+            standaloneHtml,
+            cfg.code ? `JalNHS-Teachers-Space-${cfg.code}.html` : 'JalNHS-Teachers-Space-Offline.html'
+          );
+          this.toast('✅ Offline App downloaded! Double-click it anytime on Desktop or Phone — 1-Tap Sync is built in!');
+          return;
+        }
+        this.toast('ℹ️ Unable to build offline file from this location.');
       } catch (err) {
         this.toast('❌ ' + (err && err.message ? err.message : 'Unable to download offline app file.'));
       }
+    },
+
+    _triggerHtmlFileDownload(html, filename) {
+      const blob = new Blob([html], { type: 'text/html;charset=utf-8' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = filename || 'JalNHS-Teachers-Space-Offline.html';
+      document.body.appendChild(a);
+      a.click();
+      setTimeout(() => {
+        document.body.removeChild(a);
+        URL.revokeObjectURL(url);
+      }, 1000);
     },
 
     generateRandomTeacherCode() {
