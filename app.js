@@ -13509,6 +13509,10 @@ const app = {
 
   getPhoneInstallUrl() {
     try {
+      if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && /^https?:/i.test(location.protocol) && !/googleusercontent\.com|script\.google\.com/i.test(location.hostname)) {
+        const cleanPath = (location.pathname || '/').replace(/index\.html$/, '');
+        return `${location.origin}${cleanPath}?installApp=1`;
+      }
       const Sync = typeof window !== 'undefined' ? window.JalSyncEngine : null;
       const sheetCfg = Sync && Sync.getSheetSyncConfig ? Sync.getSheetSyncConfig() : null;
       const gasExecUrl = (sheetCfg && sheetCfg.execUrl) || (typeof window !== 'undefined' && window.__JAL_GAS_EXEC_URL__) || '';
@@ -13522,10 +13526,6 @@ const app = {
       }
       if (this.syncLanInfo && this.syncLanInfo.primaryUrl) {
         return `${String(this.syncLanInfo.primaryUrl).replace(/\/$/, '')}/?installApp=1`;
-      }
-      if (typeof location !== 'undefined' && location.origin && location.origin !== 'null' && !/googleusercontent\.com/i.test(location.hostname)) {
-        const cleanPath = (location.pathname || '/').replace(/index\.html$/, '');
-        return `${location.origin}${cleanPath}?installApp=1`;
       }
     } catch (_) {}
     return '';
